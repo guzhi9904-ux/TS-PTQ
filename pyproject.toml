@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ts-ptq"
+version = "0.1.0"
+description = "Trajectory-stability diagnostics for post-training quantized reasoning LLMs."
+requires-python = ">=3.10"
+dependencies = [
+  "datasets>=2.18",
+  "numpy>=1.24",
+  "PyYAML>=6.0",
+  "torch>=2.1",
+  "tqdm>=4.66",
+  "transformers>=4.40",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

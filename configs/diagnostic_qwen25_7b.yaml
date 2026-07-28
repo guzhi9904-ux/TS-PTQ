@@ -1,0 +1,44 @@
+run:
+  name: qwen25_7b_fake_gptq_w3a16
+  output_dir: outputs/qwen25_7b_fake_gptq_w3a16
+  seed: 0
+  max_new_tokens: 256
+  stop_on_eos: true
+
+model:
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  dtype: bfloat16
+  device_map: auto
+  trust_remote_code: true
+  enable_thinking: false
+
+student:
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  dtype: bfloat16
+  device_map: auto
+  trust_remote_code: true
+
+quantization:
+  method: fake_gptq
+  label: fake_gptq_w3a16
+  weight_bits: 3
+  activation_bits: 16
+  group_size: 128
+  symmetric: true
+  include_lm_head: false
+
+data:
+  kind: gsm8k
+  split: test
+  limit: 500
+
+calibration:
+  split: train
+  limit: 64
+  max_length: 1024
+
+metrics:
+  selected_layers: [-1, -8, -16, -24]
+  topk: 5
+  margin_floor: 1.0e-4
+

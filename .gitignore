@@ -15,7 +15,7 @@ checkpoints/
 *.safetensors
 *.pt
 *.pth
+*.bundle
 
 .env
 .env.*
-

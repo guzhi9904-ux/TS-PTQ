@@ -27,3 +27,17 @@ def test_summary_handles_single_record():
     assert rows[0]["answer_flip"] is True
     assert summary["num_answer_flips"] == 1
 
+
+def test_summary_handles_none_metrics():
+    records = [
+        {
+            "id": "0",
+            "fp16": {"correct": True, "output_tokens": 1},
+            "quantized": {"correct": False},
+            "divergence": {"answer_flip": True, "free_first_divergence": 0},
+            "token_metrics": [{"fp_margin": None, "bifurcation_risk": None}],
+        }
+    ]
+    rows, summary = summarize_records(records)
+    assert rows[0]["risk_max"] == 0.0
+    assert summary["num_records"] == 1

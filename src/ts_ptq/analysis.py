@@ -7,6 +7,16 @@ from typing import Any
 from ts_ptq.io import ensure_parent, read_jsonl, write_json
 
 
+def _as_float(value: Any, default: float = 0.0) -> float:
+    if value is None:
+        return default
+    try:
+        converted = float(value)
+    except (TypeError, ValueError):
+        return default
+    return converted if converted == converted and converted not in {float("inf"), float("-inf")} else default
+
+
 def _mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
@@ -44,11 +54,11 @@ def auroc(labels: list[bool], scores: list[float]) -> float | None:
 
 def record_features(record: dict[str, Any]) -> dict[str, Any]:
     token_metrics = record.get("token_metrics", [])
-    fp_margins = [float(item.get("fp_margin", 0.0)) for item in token_metrics]
-    risks = [float(item.get("bifurcation_risk", 0.0)) for item in token_metrics]
-    logit_js = [float(item.get("logit_js", 0.0)) for item in token_metrics]
-    hidden_l2 = [float(item.get("hidden_rel_l2_mean", 0.0)) for item in token_metrics]
-    target_nll_delta = [float(item.get("target_nll_delta", 0.0)) for item in token_metrics]
+    fp_margins = [_as_float(item.get("fp_margin", 0.0)) for item in token_metrics]
+    risks = [_as_float(item.get("bifurcation_risk", 0.0)) for item in token_metrics]
+    logit_js = [_as_float(item.get("logit_js", 0.0)) for item in token_metrics]
+    hidden_l2 = [_as_float(item.get("hidden_rel_l2_mean", 0.0)) for item in token_metrics]
+    target_nll_delta = [_as_float(item.get("target_nll_delta", 0.0)) for item in token_metrics]
     divergence = record.get("divergence", {})
     free_first = divergence.get("free_first_divergence")
     tf_first = divergence.get("teacher_forced_first_top1_divergence")
@@ -128,9 +138,13 @@ def write_analysis(records: list[dict[str, Any]], output_dir: str | Path) -> dic
     return summary
 
 
-def analyze_trace_file(trace_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
-    records = list(read_jsonl(trace_path))
+def analyze_trace_file(
+    trace_path: str | Path,
+    output_dir: str | Path | None = None,
+    *,
+    skip_bad_lines: bool = False,
+) -> dict[str, Any]:
+    records = list(read_jsonl(trace_path, skip_bad_lines=skip_bad_lines))
     if output_dir is None:
         output_dir = Path(trace_path).parent / "analysis"
     return write_analysis(records, output_dir)
-
